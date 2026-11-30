@@ -223,6 +223,22 @@ in
   # rather than one `z` per path: tmpfiles refuses a root-owned path under a seqre-owned directory ("unsafe path
   # transition"), which is what a file freshly written there by root (e.g. a git checkout) looks like.
   systemd.tmpfiles.rules = [ "Z /etc/nixos/home - seqre users -" ];
+  # tmpfiles applies the rule at boot and on switch; this applies it again whenever home/seqre.nix or anything directly
+  # in home/seqre/ is created, replaced, written or has its owner changed, so files written there by root (sudo, git)
+  # become seqre's right away. The chown it makes triggers one more run, which finds nothing to change: tmpfiles only
+  # chowns what isn't seqre's already.
+  systemd.paths.nixos-home-owner = {
+    wantedBy = [ "paths.target" ];
+    pathConfig.PathChanged = [
+      "/etc/nixos/home/seqre.nix"
+      "/etc/nixos/home/seqre"
+    ];
+  };
+  systemd.services.nixos-home-owner = {
+    description = "Give seqre ownership of /etc/nixos/home";
+    serviceConfig.Type = "oneshot";
+    script = "${config.systemd.package}/bin/systemd-tmpfiles --create --prefix=/etc/nixos/home";
+  };
 
   # ydotoold + ydotool for members of the ydotool group. Handy types its transcriptions through it. Don't install wtype:
   # it doesn't work on GNOME, but Handy would still pick it first.

@@ -90,8 +90,9 @@ in
     ];
   };
 
-  # ~/.configuration.nix -> this file in the system flake (a live link, not a store copy). This file is owned by
-  # seqre (systemd.tmpfiles in hosts/secomet/default.nix), so edit it directly; apply with `sudo nixos-rebuild switch`.
+  # ~/.configuration.nix -> this file in the system flake (a live link, not a store copy). home/ is kept seqre's
+  # (systemd.tmpfiles and nixos-home-owner in hosts/secomet/default.nix), so edit it directly; apply with
+  # `sudo nixos-rebuild switch`.
   home.file.".configuration.nix".source = config.lib.file.mkOutOfStoreSymlink "/etc/nixos/home/seqre.nix";
 
   xdg.userDirs = {
