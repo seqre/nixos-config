@@ -16,11 +16,11 @@
   home.packages = with pkgs; [
     # Types its transcriptions through ydotool (programs.ydotool in hosts/secomet/default.nix).
     handy
-    wakeonlan
   ];
 
   home.shellAliases = {
-    # Wake-on-LAN for secorbit through its USB-C hub NIC (hosts/secorbit/always-on.nix). Works on the home LAN only.
-    wake-secorbit = "wakeonlan 10:98:19:55:18:35";
+    # Wake-on-LAN for secorbit through its USB-C hub NIC (hosts/secorbit/always-on.nix). The packet is sent by seculab,
+    # which is on the home LAN and reachable over Tailscale, so this works from any network.
+    wake-secorbit = "ssh seculab wakeonlan 10:98:19:55:18:35";
   };
 }
