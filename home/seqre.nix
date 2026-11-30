@@ -1,7 +1,13 @@
 # Home Manager for seqre. /home is persistent (@home-nixos), so this only manages dotfiles; it is a starting point.
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, osConfig, ... }:
 
+let
+  # Per-host additions: seqre/<hostname>.nix, if there is one. It is merged with this file like any other module.
+  hostFile = ./seqre + "/${osConfig.networking.hostName}.nix";
+in
 {
+  imports = lib.optional (builtins.pathExists hostFile) hostFile;
+
   home.username = "seqre";
   home.homeDirectory = "/home/seqre";
 
@@ -72,15 +78,7 @@
   programs.claude-code.enable = true;
 
   # No profiles declared, so the existing ~/.mozilla profile is left alone.
-  programs.firefox = {
-    enable = true;
-    # The built-in camera only works through PipeWire/libcamera; Firefox's direct V4L2 path would open the raw
-    # CAMSS nodes (no image processing). Ubuntu set this in the snap's user.js; a policy default works for any profile.
-    policies.Preferences."media.webrtc.camera.allow-pipewire" = {
-      Value = true;
-      Status = "default";
-    };
-  };
+  programs.firefox.enable = true;
 
   # Started at login (links into ~/.config/autostart; other entries there are left alone).
   xdg.autostart = {
@@ -105,10 +103,6 @@
     sources = [ (lib.hm.gvariant.mkTuple [ "xkb" "pl" ]) ];
     xkb-options = [ "terminate:ctrl_alt_bksp" ];
   };
-
-  # GNOME Settings → Region → Formats. Overrides the LC_* variables inside the GNOME session, so keep it in step with
-  # i18n.extraLocaleSettings in hosts/secomet/default.nix.
-  dconf.settings."org/gnome/system/locale".region = "pl_PL.UTF-8";
 
   # Personal scripts, e.g. lost-on-boot (what on the ephemeral root would be lost on reboot).
   home.sessionPath = [
@@ -139,19 +133,15 @@
     jujutsu
     gnomeExtensions.appindicator
     telegram-desktop
-    handy
     wl-clipboard
     zulip
     uv
     mosh
     waypipe
-    wakeonlan
   ];
 
   home.shellAliases = {
     j = "just";
-    # Wake-on-LAN for secorbit through its USB-C hub NIC (hosts/secorbit/always-on.nix). Works on the home LAN only.
-    wake-secorbit = "wakeonlan 10:98:19:55:18:35";
   };
 
   home.stateVersion = "26.11";
