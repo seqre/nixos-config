@@ -14,13 +14,8 @@
     ];
   };
 
-  networking.networkmanager.enable = true;
-
   time.timeZone = "Europe/Warsaw";
   services.xserver.xkb.layout = "pl";
-
-  services.displayManager.gdm.enable = true;
-  services.desktopManager.gnome.enable = true;
 
   services.tailscale.enable = true;
 }

@@ -31,6 +31,7 @@ in
     ./camera.nix
     ./fingerprint.nix
     ./firmware-sync.nix
+    ../../modules/desktop.nix
     ../../modules/impermanence.nix
     ../../modules/snapshots.nix
     ../../modules/printing.nix

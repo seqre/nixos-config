@@ -1,5 +1,5 @@
 {
-  description = "NixOS for seqre's laptops: secomet (Acer Swift Go 14 AI, Snapdragon X) and secorbit (x86_64, NVIDIA)";
+  description = "NixOS for seqre's machines: secomet (Acer Swift Go 14 AI, Snapdragon X), secorbit (x86_64, NVIDIA), seculab (x86_64 homelab server)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -8,6 +8,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     impermanence.url = "github:nix-community/impermanence";
+    # seculab only. paperless-ngx in nixpkgs-unstable jumped to v3 which requires a manual intermediate migration
+    # from v2.20.15 before upgrading. Pin to stable (v2.19.6, the version previously running) until that's done.
+    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-25.11";
     # secomet only. Acer's firmware (not redistributable) is git-ignored, so it can't come in through `self`. A path
     # input reads it from disk, pinned by hash in flake.lock: after changing the files, `sudo nix flake update
     # acer-firmware` (qcom-firmware-sync does this itself).

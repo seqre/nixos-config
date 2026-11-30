@@ -16,6 +16,7 @@ in
       inputs.impermanence.nixosModules.impermanence
       ./hardware.nix
       ./always-on.nix
+      ../../modules/desktop.nix
       ../../modules/nas.nix
     ];
 
