@@ -18,8 +18,8 @@
       url = "path:/etc/nixos/blobs/firmware";
       flake = false;
     };
-    # secomet only; a local checkout on that machine.
-    eventually.url = "git+file:///home/seqre/dev/eventually?ref=main";
+    # secomet only.
+    eventually.url = "git+https://github.com/seqre/eventually.git?ref=main";
   };
 
   # Inputs are fetched only when used, so a host that doesn't use acer-firmware or eventually builds on a machine that
