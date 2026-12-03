@@ -31,7 +31,6 @@
                   { title = "Prowlarr";      url = "https://prowlarr.lab.seqre.dev";     icon = "sh:prowlarr-light"; }
                   { title = "Sonarr";        url = "https://sonarr.lab.seqre.dev";       icon = "si:sonarr"; }
                   { title = "Radarr";        url = "https://radarr.lab.seqre.dev";       icon = "si:radarr"; }
-                  { title = "Jellyseerr";    url = "https://jellyseerr.lab.seqre.dev";   icon = "sh:jellyseerr-light"; }
                   { title = "Bazarr";        url = "https://bazarr.lab.seqre.dev";       icon = "sh:bazarr-light"; }
                   { title = "Cockpit";       url = "https://cockpit.lab.seqre.dev";      icon = ""; }
                   { title = "n8n";           url = "https://n8n.lab.seqre.dev";          icon = ""; }

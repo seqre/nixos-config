@@ -17,7 +17,6 @@ in
     logFormat = "level DEBUG";
     virtualHosts = {
       "todo.lab.seqre.dev".extraConfig          = localOnly 2137;
-      "jellyserr.lab.seqre.dev".extraConfig     = localOnly 5055;
       "n8n.lab.seqre.dev".extraConfig           = localOnly 5678;
       "bazarr.lab.seqre.dev".extraConfig        = localOnly 6767;
       "radarr.lab.seqre.dev".extraConfig        = localOnly 7878;
