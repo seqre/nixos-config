@@ -4,8 +4,11 @@ let
   serverUrl = "https://hs.lab.seqre.dev";
   # seculab's tailnet address.
   tailnetIp = "100.64.0.1";
-  # Every Caddy hostname except headscale's own, which clients reach at its public address.
-  labHosts = lib.filter (name: name != lib.removePrefix "https://" serverUrl) (
+  serverHost = lib.removePrefix "https://" serverUrl;
+  # Every Caddy hostname except headscale's own, which clients reach at its public address. Tailscale answers
+  # NXDOMAIN for names under a record without one of their own, so lab.seqre.dev, a parent of serverHost, stays
+  # out too.
+  labHosts = lib.filter (name: name != serverHost && !lib.hasSuffix ".${name}" serverHost) (
     lib.attrNames config.services.caddy.virtualHosts
   );
 in
