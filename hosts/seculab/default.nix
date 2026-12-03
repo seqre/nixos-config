@@ -66,6 +66,7 @@ in
     gnupg
     pinentry-curses
     htop
+    just
     mosh
     ranger
     tmux
