@@ -2,7 +2,7 @@
 
 let
   localOnly = port: ''
-    @allowed remote_ip 192.168.0.0/24 10.100.0.0/24
+    @allowed remote_ip 192.168.0.0/24 10.100.0.0/24 100.64.0.0/10
     handle @allowed {
       reverse_proxy http://localhost:${toString port}
     }
