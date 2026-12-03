@@ -35,6 +35,7 @@
                   { title = "Bazarr";        url = "https://bazarr.lab.seqre.dev";       icon = "sh:bazarr-light"; }
                   { title = "Cockpit";       url = "https://cockpit.lab.seqre.dev";      icon = ""; }
                   { title = "n8n";           url = "https://n8n.lab.seqre.dev";          icon = ""; }
+                  { title = "eventually";    url = "https://todo.lab.seqre.dev";         icon = ""; }
                 ];
               }
               { type = "hacker-news"; }

@@ -18,12 +18,12 @@
       url = "path:/etc/nixos/blobs/firmware";
       flake = false;
     };
-    # secomet only.
+    # seculab only.
     eventually.url = "git+https://github.com/seqre/eventually.git?ref=main";
   };
 
-  # Inputs are fetched only when used, so a host that doesn't use acer-firmware or eventually builds on a machine that
-  # doesn't have them.
+  # Inputs are fetched only when used, so a host that doesn't use acer-firmware builds on a machine that doesn't
+  # have it.
   outputs =
     inputs@{ self, nixpkgs, ... }:
     let

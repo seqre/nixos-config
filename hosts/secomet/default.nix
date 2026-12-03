@@ -26,7 +26,6 @@ in
   imports = [
     inputs.home-manager.nixosModules.home-manager
     inputs.impermanence.nixosModules.impermanence
-    inputs.eventually.nixosModules.default
     ./hardware.nix
     ./camera.nix
     ./fingerprint.nix
@@ -187,17 +186,7 @@ in
   };
   nix.optimise.automatic = true; # weekly hard-link dedup of identical store files
 
-  services.eventually = {
-    enable = true;
-    port = 2137;
-    secretKeyFile = "/home/seqre/.eventually/secret-key";
-    admin = {
-      username = "admin";
-      passwordFile = "/home/seqre/.eventually/admin-password";
-    };
-  };
-  # The database lives in /var/lib/eventually (the service can't reach /home: ProtectHome, DynamicUser). With
-  # DynamicUser that is a symlink to /var/lib/private/eventually, so persist the real directory.
+  # /var/lib/private/eventually holds a backup copy of eventually's database (the service runs on seculab).
   environment.persistence."/persist".directories = [
     {
       directory = "/var/lib/private";
