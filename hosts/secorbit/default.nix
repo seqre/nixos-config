@@ -9,6 +9,11 @@ let
     fsType = "btrfs";
     options = [ "subvol=${subvol}" ];
   } // extra;
+  # Discord pinned to 1.0.168, see the nixpkgs-discord input in flake.nix.
+  pkgs-discord = import inputs.nixpkgs-discord {
+    system = pkgs.stdenv.hostPlatform.system;
+    config.allowUnfree = true;
+  };
 in
 {
   imports =
@@ -121,7 +126,7 @@ in
     extraGroups = [ "wheel" "docker" ];
     shell = pkgs.fish;
     packages = with pkgs; [
-      discord
+      pkgs-discord.discord
       claude-code
       rustup
       gh

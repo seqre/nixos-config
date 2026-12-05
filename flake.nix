@@ -18,6 +18,10 @@
       url = "path:/etc/nixos/blobs/firmware";
       flake = false;
     };
+    # secorbit only. Discord 1.0.171 dropped the legacy module loader that nixpkgs' package relies on, so it dies at
+    # startup with "Cannot find module 'discord_desktop_core'". Hardcoded to the last nixos-unstable rev we had with
+    # 1.0.168; drop this once nixpkgs fixes the package.
+    nixpkgs-discord.url = "github:NixOS/nixpkgs/d5cc6833999746cffdfe0598f7bc801a57b887a9";
     # seculab only.
     eventually.url = "git+https://github.com/seqre/eventually.git?ref=main";
   };
