@@ -134,101 +134,115 @@ let
   };
 in
 {
-  boot.initrd.availableKernelModules = [ "xhci_pci" "nvme" "usb_storage" "usbhid" "sd_mod" "sdhci_pci" ];
-  boot.kernelModules = [ "kvm-intel" ];
+  options.secorbit.nvidiaDisplayAtBoot = lib.mkEnableOption "loading the NVIDIA display driver at boot, so external monitors work (the `docked` boot entry)";
 
-  hardware.enableRedistributableFirmware = true;
-  hardware.cpu.intel.updateMicrocode = true;
+  config = {
+    boot.initrd.availableKernelModules = [ "xhci_pci" "nvme" "usb_storage" "usbhid" "sd_mod" "sdhci_pci" ];
+    boot.kernelModules = [ "kvm-intel" ] ++ lib.optional config.secorbit.nvidiaDisplayAtBoot "nvidia_drm";
 
-  # Use latest kernel.
-  boot.kernelPackages = pkgs.linuxPackages_latest;
+    hardware.enableRedistributableFirmware = true;
+    hardware.cpu.intel.updateMicrocode = true;
 
-  hardware.graphics = {
-    enable = true;
-    # VA-API for the Intel GPU, which drives the desktop.
-    extraPackages = [ pkgs.intel-media-driver ];
-  };
+    # Use latest kernel.
+    boot.kernelPackages = pkgs.linuxPackages_latest;
 
-  # Load nvidia driver for Xorg and Wayland
-  services.xserver.videoDrivers = ["nvidia"];
-
-  # NVIDIA: off (D3cold, no driver loaded) by default, turned on when needed.
-  #
-  # Needs **Hybrid Graphics** in the firmware (F1 → Config → Display → Graphics Device; "OS Detection for NVIDIA
-  # Optimus" Disabled). In "Discrete Graphics" mode the Intel GPU isn't on the PCI bus and NVIDIA drives the panel.
-  #
-  # Why not the driver's own idle power-off (powerManagement.finegrained, RTD3): this firmware doesn't support it
-  # (/proc/driver/nvidia/gpus/*/power says "Runtime D3 status: Not supported"), and with the driver loaded the GPU
-  # stays on. With no driver bound, the kernel powers it off itself through the root port's ACPI power resources.
-  # So the NVIDIA modules don't load at boot (modprobeGate), and the desktop runs on the Intel GPU.
-  #
-  #   nvidia-power status    driver state and D0/D3cold, without waking the GPU (nvidia-smi wakes it)
-  #   nvidia-power on        load the compute driver (CUDA); stays on until `off` or a reboot
-  #   nvidia-run <cmd>       on, run cmd, off again (if it was off and nothing else uses it)
-  #   nvidia-power display   also load nvidia-drm: external monitors and `nvidia-offload <cmd>` (Steam:
-  #                          `nvidia-offload %command%`). GNOME then holds the GPU.
-  #   nvidia-power off       unload and power off; refuses while something uses the GPU
-  #   nvidia-power off --logout
-  #                          after `display`: end the GNOME session, power off, bring the login screen back on Intel
-  #                          (refuses while CUDA jobs run)
-  #
-  # All external outputs (HDMI and USB-C DisplayPort) are wired to the NVIDIA GPU: without `display` only the
-  # built-in panel works.
-  #
-  # The NVIDIA driver is unfree: nixpkgs.config.allowUnfree is set in default.nix.
-  hardware.nvidia = {
-    # Modesetting is required.
-    modesetting.enable = true;
-
-    # Saves all of VRAM across suspend/resume instead of just the essentials.
-    powerManagement.enable = true;
-
-    prime = {
-      offload.enable = true;
-      offload.enableOffloadCmd = true; # nvidia-offload
-      intelBusId = "PCI:0:2:0";
-      nvidiaBusId = "PCI:1:0:0";
+    hardware.graphics = {
+      enable = true;
+      # VA-API for the Intel GPU, which drives the desktop.
+      extraPackages = [ pkgs.intel-media-driver ];
     };
 
-    # Use the NVidia open source kernel module (not to be confused with the
-    # independent third-party "nouveau" open source driver).
-    # Support is limited to the Turing and later architectures. Full list of
-    # supported GPUs is at:
-    # https://github.com/NVIDIA/open-gpu-kernel-modules#compatible-gpus
-    # Only available from driver 515.43.04+
-    open = true;
+    # Load nvidia driver for Xorg and Wayland
+    services.xserver.videoDrivers = ["nvidia"];
 
-    # Enable the Nvidia settings menu,
-    # accessible via `nvidia-settings`.
-    nvidiaSettings = true;
+    # NVIDIA: off (D3cold, no driver loaded) by default, turned on when needed.
+    #
+    # Needs **Hybrid Graphics** in the firmware (F1 → Config → Display → Graphics Device; "OS Detection for NVIDIA
+    # Optimus" Disabled). In "Discrete Graphics" mode the Intel GPU isn't on the PCI bus and NVIDIA drives the panel.
+    #
+    # Why not the driver's own idle power-off (powerManagement.finegrained, RTD3): this firmware doesn't support it
+    # (/proc/driver/nvidia/gpus/*/power says "Runtime D3 status: Not supported"), and with the driver loaded the GPU
+    # stays on. With no driver bound, the kernel powers it off itself through the root port's ACPI power resources.
+    # So the NVIDIA modules don't load at boot (modprobeGate), and the desktop runs on the Intel GPU.
+    #
+    #   nvidia-power status    driver state and D0/D3cold, without waking the GPU (nvidia-smi wakes it)
+    #   nvidia-power on        load the compute driver (CUDA); stays on until `off` or a reboot
+    #   nvidia-run <cmd>       on, run cmd, off again (if it was off and nothing else uses it)
+    #   nvidia-power display   also load nvidia-drm: external monitors and `nvidia-offload <cmd>` (Steam:
+    #                          `nvidia-offload %command%`). GNOME then holds the GPU.
+    #   nvidia-power off       unload and power off; refuses while something uses the GPU
+    #   nvidia-power off --logout
+    #                          after `display`: end the GNOME session, power off, bring the login screen back on Intel
+    #                          (refuses while CUDA jobs run)
+    #
+    # All external outputs (HDMI and USB-C DisplayPort) are wired to the NVIDIA GPU: without `display` only the
+    # built-in panel works. GNOME doesn't take on a GPU that appears mid-session ("Failed to hotplug secondary gpu
+    # ... ENODEV"): after `display`, log out and back in. Or boot the "docked" entry, which loads it at boot.
+    #
+    # The NVIDIA driver is unfree: nixpkgs.config.allowUnfree is set in default.nix.
+    hardware.nvidia = {
+      # Modesetting is required.
+      modesetting.enable = true;
 
-    # Optionally, you may need to select the appropriate driver version for your specific GPU.
-    package = config.boot.kernelPackages.nvidiaPackages.stable;
+      # Saves all of VRAM across suspend/resume instead of just the essentials.
+      powerManagement.enable = true;
+
+      prime = {
+        offload.enable = true;
+        offload.enableOffloadCmd = true; # nvidia-offload
+        intelBusId = "PCI:0:2:0";
+        nvidiaBusId = "PCI:1:0:0";
+      };
+
+      # Use the NVidia open source kernel module (not to be confused with the
+      # independent third-party "nouveau" open source driver).
+      # Support is limited to the Turing and later architectures. Full list of
+      # supported GPUs is at:
+      # https://github.com/NVIDIA/open-gpu-kernel-modules#compatible-gpus
+      # Only available from driver 515.43.04+
+      open = true;
+
+      # Enable the Nvidia settings menu,
+      # accessible via `nvidia-settings`.
+      nvidiaSettings = true;
+
+      # Optionally, you may need to select the appropriate driver version for your specific GPU.
+      package = config.boot.kernelPackages.nvidiaPackages.stable;
+    };
+
+    boot.extraModprobeConfig = lib.mkIf (!config.secorbit.nvidiaDisplayAtBoot) (
+      lib.concatMapStrings (m: "install ${m} ${modprobeGate} ${m} $CMDLINE_OPTS\n") gatedModules
+    );
+
+    # The `docked` boot entry: no gate, nvidia-drm loads at boot, so GDM and GNOME start with both GPUs and the
+    # external outputs just work. The GPU stays powered (D0) for as long as that boot lasts.
+    specialisation.docked.configuration = {
+      system.nixos.tags = [ "docked" ];
+      secorbit.nvidiaDisplayAtBoot = true;
+    };
+
+    environment.systemPackages = [ nvidia-power nvidia-run ];
+
+    # Without a password, so jobs started over SSH or from scripts can switch the GPU.
+    security.sudo.extraRules = [
+      {
+        groups = [ "wheel" ];
+        commands = map (arg: {
+          command = "${nvidia-power}/bin/nvidia-power ${arg}";
+          options = [ "NOPASSWD" ];
+        }) [ "on" "display" "off" "off --logout" ];
+      }
+    ];
+
+    services.fprintd.enable = true;
+
+    services.udev.extraRules = ''
+      # Stop charging at 80%.
+      SUBSYSTEM=="power_supply", KERNEL=="BAT0", ATTR{charge_control_end_threshold}="80"
+
+      # Runtime PM for the NVIDIA GPU and its HDMI audio function, so they power off while no driver is bound.
+      ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x03[0-9]*", ATTR{power/control}="auto"
+      ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x040300", ATTR{power/control}="auto"
+    '';
   };
-
-  boot.extraModprobeConfig = lib.concatMapStrings (m: "install ${m} ${modprobeGate} ${m} $CMDLINE_OPTS\n") gatedModules;
-
-  environment.systemPackages = [ nvidia-power nvidia-run ];
-
-  # Without a password, so jobs started over SSH or from scripts can switch the GPU.
-  security.sudo.extraRules = [
-    {
-      groups = [ "wheel" ];
-      commands = map (arg: {
-        command = "${nvidia-power}/bin/nvidia-power ${arg}";
-        options = [ "NOPASSWD" ];
-      }) [ "on" "display" "off" "off --logout" ];
-    }
-  ];
-
-  services.fprintd.enable = true;
-
-  services.udev.extraRules = ''
-    # Stop charging at 80%.
-    SUBSYSTEM=="power_supply", KERNEL=="BAT0", ATTR{charge_control_end_threshold}="80"
-
-    # Runtime PM for the NVIDIA GPU and its HDMI audio function, so they power off while no driver is bound.
-    ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x03[0-9]*", ATTR{power/control}="auto"
-    ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x040300", ATTR{power/control}="auto"
-  '';
 }
