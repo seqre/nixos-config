@@ -19,11 +19,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1796334430,
-        "narHash": "sha256-hFtz30NGGrLbfidGQVc9w8+DDK1ttvddbkJERUETBBg=",
+        "lastModified": 1796395217,
+        "narHash": "sha256-8fkUbxCGbTKl2AxTulb7tyqHbfCBOyQ1+2tnxzW2tIo=",
         "ref": "main",
-        "rev": "b5ffc0414f6059a71a5cbe5b1d161e3ed2189d7b",
-        "revCount": 167,
+        "rev": "a3d33741986b6957d35435427f2b582055f3402f",
+        "revCount": 174,
         "type": "git",
         "url": "https://github.com/seqre/eventually.git"
       },
