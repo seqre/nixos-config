@@ -236,6 +236,10 @@ in
   # it doesn't work on GNOME, but Handy would still pick it first.
   programs.ydotool.enable = true;
 
+  # nix-ld: a loader at the standard /lib/ld-linux-aarch64.so.1 path, so prebuilt dynamically linked binaries (pip/uv
+  # wheels, downloaded tools, editor remote servers) run without patchelf.
+  programs.nix-ld.enable = true;
+
   # Default editor for everyone (EDITOR=nvim, so also root and sudoedit); this also installs neovim.
   programs.neovim = {
     enable = true;
