@@ -7,6 +7,9 @@
 #   boot-path platform drivers built in where Ubuntu has =m (GCC, X1E pinctrl, interconnect, RPMh regulators, SPMI,
 #   SMEM, QMP PHYs, DWC3, Type-C, ...): Ubuntu's dracut initramfs loads them all, the hand-picked initrd here doesn't,
 #   CPU_FREQ_DEFAULT_GOV_SCHEDUTIL (Ubuntu: ondemand),
+#   CFG80211_CERTIFICATION_ONUS + ATH_REG_DYNAMIC_USER_REG_HINTS on (the other options ONUS exposes stay at their
+#   defaults): ath12k's phy is self-managed and drops every user country hint without the latter, so
+#   `cfg80211 ieee80211_regdom=PL` never reached the firmware and the radio stayed in the world regdom (00),
 #   MODULE_SIG off, IMA_APPRAISE_MODSIG off, SYSTEM_REVOCATION_LIST off,
 #   UBSAN off: nixpkgs builds from the source unpacked in $dev, and GCC applies no prefix map to the file names
 #   UBSAN embeds, so Image and modules would reference $dev ("cycle detected ... output 'dev' from output 'out'",

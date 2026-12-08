@@ -124,22 +124,49 @@ in
     networkmanager-openvpn
   ];
 
-  # Wi-Fi country PL. ath12k's firmware restarts on every resume in the world regdom (00), where all of 5 GHz is
-  # passive-scan and all of 6 GHz is allowed: a full scan took 14.7 s (vs 4.8 s with PL), delaying the reconnect.
-  # The sleep hook runs inside systemd-sleep, before NetworkManager hears about the wake-up and starts scanning.
+  # Wi-Fi country PL. In the world regdom (00) all of 5 GHz is passive-scan and all of 6 GHz is allowed: a full scan
+  # took 14.7 s (vs 4.8 s with PL), delaying the reconnect after every resume by ~16 s.
+  # ath12k's phy is self-managed: it only takes a user country hint with ATH_REG_DYNAMIC_USER_REG_HINTS (kernel config,
+  # see pkgs/kernel). With it, cfg80211 hands the boot-time hint below to ath12k when the phy registers.
   hardware.wirelessRegulatoryDatabase = true;
   boot.extraModprobeConfig = "options cfg80211 ieee80211_regdom=PL";
+  # ath12k does not keep that country across suspend: it only re-sends it after a firmware crash recovery
+  # (reconfig_complete), while on resume it re-adds the interface with the firmware's default rules, so the phy drops
+  # to 00 ~0.1-0.3 s after "PM: suspend exit". This hook waits for that drop and then sends PL again (a single
+  # `iw reg set PL` is enough, the phy follows in ~20 ms). It runs inside systemd-sleep, before NetworkManager hears
+  # about the wake-up, so it must be quick: it stops once PL has held for 0.5 s after the hint, after 1.5 s if the phy
+  # never dropped, and after 4 s at most. systemd-sleep runs hooks with an almost empty PATH, hence the explicit one.
   environment.etc."systemd/system-sleep/wifi-regdom".source = pkgs.writeShellScript "wifi-regdom" ''
     [ "$1" = post ] || exit 0
-    iw=${pkgs.iw}/bin/iw
-    phy=$($iw reg get | ${pkgs.gnused}/bin/sed -n '/^phy#/{n;s/^country \([A-Z0-9]*\):.*/\1/p;q}')
-    if [ "$phy" != PL ]; then
-      # cfg80211 ignores a hint equal to the current one, so drop it first to reach the firmware again.
-      $iw reg set 00
-      $iw reg set PL
-    fi
-    echo "wifi-regdom: phy was ''${phy:-unknown}, now $($iw reg get | ${pkgs.gnused}/bin/sed -n '/^phy#/{n;p;q}')" \
-      | ${pkgs.util-linux}/bin/logger -t wifi-regdom
+    PATH=${
+      lib.makeBinPath [
+        pkgs.coreutils
+        pkgs.gnused
+        pkgs.iw
+        pkgs.util-linux
+      ]
+    }
+    phy_cc() { iw reg get | sed -n '/^phy#/{n;s/^country \([A-Z0-9]*\):.*/\1/p;q}'; }
+    log() { echo "wifi-regdom: $*" | logger -t wifi-regdom; }
+    t=0 hints=0 held=0 events=""
+    while [ "$t" -lt 40 ]; do
+      phy=$(phy_cc)
+      if [ "$phy" = PL ]; then
+        held=$((held + 1))
+        if [ "$hints" -gt 0 ] && [ "$held" -ge 5 ]; then break; fi
+        if [ "$hints" -eq 0 ] && [ "$t" -ge 15 ]; then break; fi
+      else
+        held=0
+        if [ "$hints" -lt 3 ]; then
+          iw reg set PL
+          hints=$((hints + 1))
+          events="$events ''${phy:-?}@$((t * 100))ms->hint"
+        fi
+      fi
+      sleep 0.1
+      t=$((t + 1))
+    done
+    log "phy ''${phy:-?} at $((t * 100)) ms, $hints hint(s):''${events:- none needed}"
   '';
 
   # English messages and sorting, Polish formats (dates, numbers, currency, units, paper size).
