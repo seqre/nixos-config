@@ -32,4 +32,9 @@
       "x-systemd.mount-timeout=15s"
     ];
   };
+
+  # Everything on the share is owned by uid 990 (see above), so git refuses repos there as "dubious ownership". The
+  # trailing /* (git >= 2.46) trusts every repo below /mnt/nas. A list, so it adds its own [safe] section to
+  # /etc/gitconfig instead of clashing with the safe.directory set in common.nix.
+  programs.git.config = [ { safe.directory = "/mnt/nas/*"; } ];
 }
