@@ -11,6 +11,10 @@
     # seculab only. paperless-ngx in nixpkgs-unstable jumped to v3 which requires a manual intermediate migration
     # from v2.20.15 before upgrading. Pin to stable (v2.19.6, the version previously running) until that's done.
     nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-25.11";
+    # secomet only, temporary. LibreOffice from the nixpkgs revision before the 2026-12-07 update (26.8.0.3): Hydra
+    # has no aarch64 build of 26.8.3.1 yet, and building it locally takes hours. Drop this input and the overlay in
+    # hosts/secomet/default.nix once cache.nixos.org has it.
+    nixpkgs-libreoffice.url = "github:NixOS/nixpkgs/d5cc6833999746cffdfe0598f7bc801a57b887a9";
     # secomet only. Acer's firmware (not redistributable) is git-ignored, so it can't come in through `self`. A path
     # input reads it from disk, pinned by hash in flake.lock: after changing the files, `sudo nix flake update
     # acer-firmware` (qcom-firmware-sync does this itself).

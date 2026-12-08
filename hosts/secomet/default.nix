@@ -39,6 +39,12 @@ in
 
   nixpkgs.hostPlatform = "aarch64-linux";
 
+  # Temporary: LibreOffice from the nixpkgs-libreoffice input (see flake.nix) until cache.nixos.org has an aarch64
+  # build of the current one. Same revision and platform as the previous system, so it's the already-built store path.
+  nixpkgs.overlays = [
+    (final: prev: { libreoffice = inputs.nixpkgs-libreoffice.legacyPackages.${prev.stdenv.hostPlatform.system}.libreoffice; })
+  ];
+
   # systemd-boot on the shared ESP (\EFI\systemd, kernels in \EFI\nixos, entries in \loader). NixOS never writes UEFI
   # variables: this firmware only boots entries carrying the `RC` optional data, so the "NixOS" UEFI entry was made
   # by hand (see README). `efi=noruntime` would block runtime variable writes from NixOS anyway.
