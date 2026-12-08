@@ -4,6 +4,14 @@
 # BlackLevel: the sensor's black level (64 at 10 bit, measured from the unlit corners of the full pixel array)
 # instead of auto-detection, which overestimates it now that the driver crops away the dark corners.
 #
+# Lsc: radial lens shading from a flat-field calibration (2568x1600 mode), at strength 0.8, as libcamera's polynomial
+# LSC (gain = 1 + k0 r^2 + k1 r^4 + k2 r^6; cx/cy normalised to the 2888x1808 pixel array; r in units of the distance
+# from the centre to the farthest array corner, 1741.9 px). Converted from the local patch's form (centre 0.5050/0.5125
+# of the 2568x1600 frame, radius 1500 px, k1 r [3.4380 3.3036 3.1388], k2 [-0.6032 -1.1282 -0.9883],
+# k3 [1.8712 2.1534 2.1111]) by k_n *= 0.8 * (1741.9/1500)^(2n). The soft ISP stores gains as UQ2.6, so they clip at
+# ~3.98 in the extreme frame corners (the old shader reached 4.4-5.1 there). Listed after Awb: it follows the AWB
+# colour temperature, though with a single set the table is the same at every temperature.
+#
 # Ccm: colour correction matrices from the Windows Qualcomm tuning (com.qti.tuned.ov05c10.bin, module cc13, the
 # low-light AEC region, CCT ranges 2300-2600/2750-3300/3650-4300/4650-6800/7000-7500 K, rows R,G,B), blended 70%
 # towards identity: full strength doubles colour noise for little extra saturation. Full-strength values:
@@ -18,14 +26,14 @@ version: 1
 algorithms:
   - BlackLevel:
       blackLevel: 4096
-  - Lsc:
-      center: [ 0.5050, 0.5125 ]
-      radius: 1500
-      strength: 0.8
-      k1: [ 3.4380, 3.3036, 3.1388 ]
-      k2: [ -0.6032, -1.1282, -0.9883 ]
-      k3: [ 1.8712, 2.1534, 2.1111 ]
   - Awb:
+  - Lsc:
+      type: polynomial
+      sets:
+        - ct: 5000
+          r: { cx: 0.5024, cy: 0.5332, k0: 3.7090, k1: -0.8776, k2: 3.6712, k3: 0.0, k4: 0.0 }
+          g: { cx: 0.5024, cy: 0.5332, k0: 3.5641, k1: -1.6414, k2: 4.2249, k3: 0.0, k4: 0.0 }
+          b: { cx: 0.5024, cy: 0.5332, k0: 3.3863, k1: -1.4378, k2: 4.1419, k3: 0.0, k4: 0.0 }
   - Ccm:
       ccms:
         - ct: 2450
