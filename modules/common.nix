@@ -18,4 +18,11 @@
   services.xserver.xkb.layout = "pl";
 
   services.tailscale.enable = true;
+
+  # This flake is /etc/nixos on every host, owned by root. safe.directory lets other users (seqre) run read-only git
+  # commands (log, diff, status) there without sudo.
+  programs.git = {
+    enable = true;
+    config.safe.directory = "/etc/nixos";
+  };
 }

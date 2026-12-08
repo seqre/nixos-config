@@ -79,12 +79,10 @@ in
 
   services.openssh.enable = true;
 
-  # /etc/nixos is the flake repo (owned by root). safe.directory lets seqre run read-only git
-  # commands there without sudo.
+  # Signed commits in /etc/nixos as root (git's safe.directory for it is in modules/common.nix).
   programs.git = {
     enable = true;
     config = {
-      safe.directory = "/etc/nixos";
       commit.gpgsign = true;
       user.signingKey = "20DB66242E69063755614669513C70F034068120";
     };

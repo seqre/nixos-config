@@ -207,12 +207,8 @@ in
   ];
 
   # This flake is /etc/nixos (persisted in /persist/etc/nixos, owned by root): edit with sudo, apply with
-  # `sudo nixos-rebuild switch` (builds nixosConfigurations.secomet = the hostname). safe.directory lets other users
-  # run read-only git commands (log, diff, status) in the root-owned repo.
-  programs.git = {
-    enable = true;
-    config.safe.directory = "/etc/nixos";
-  };
+  # `sudo nixos-rebuild switch` (builds nixosConfigurations.secomet = the hostname). git's safe.directory for it is in
+  # modules/common.nix.
 
   # Except seqre's Home Manager config (~/.configuration.nix links here), which seqre edits without sudo. The directory
   # is seqre's too, so editors that save via a temp file and rename work. Applying it still needs sudo. Recursive `Z`
