@@ -32,7 +32,17 @@ in
       diff.colorMoved = "default";
     };
 
-    #ignores = [ ".direnv/" "result" "result-*" ];
+    # Global gitignore (~/.config/git/ignore): direnv's per-project files stay out of every repo.
+    ignores = [
+      ".envrc"
+      ".direnv/"
+    ];
+  };
+
+  # direnv with nix-direnv (cached `use flake` / `use nix` environments, GC-rooted in .direnv/). Hooked into bash.
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
   };
 
   programs.gh = {
