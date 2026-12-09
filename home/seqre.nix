@@ -115,6 +115,11 @@ in
     xkb-options = [ "terminate:ctrl_alt_bksp" ];
   };
 
+  # Enabled extensions are declared here, not left to the Extensions app: the list was wiped once (between 00:05 and
+  # 09:47 on 2026-12-08, around the switch to nixpkgs 27.05) and the tray silently disappeared. Toggling an extension
+  # in the app now only lasts until the next rebuild.
+  dconf.settings."org/gnome/shell".enabled-extensions = [ pkgs.gnomeExtensions.appindicator.extensionUuid ];
+
   # Personal scripts, e.g. lost-on-boot (what on the ephemeral root would be lost on reboot).
   home.sessionPath = [
     "$HOME/.local/bin"
