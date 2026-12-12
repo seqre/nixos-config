@@ -32,7 +32,7 @@ in
     # seqre's keys on both laptops, so each can reach every host. Added to ~/.ssh/authorized_keys, which stays in use.
     users.users.seqre.openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDis841kCcBUPJDPv+P1t2yfyUfHPUrqRCMS6S3vH041 seqre@secomet"
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIERcZXyFFEBK2q0CK18PVuKFtiRmfG3NpNRc8YsXv+XC seqre@secorbit"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJvDN5gnhpiV2VVo+XB1VFXhVeCpaDuX/NOnQ4xFzhD0 seqre@secorbit"
     ];
   };
 }
