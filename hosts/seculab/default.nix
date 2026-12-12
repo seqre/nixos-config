@@ -57,6 +57,14 @@ in
     extraGroups = [ "wheel" ];
   };
 
+  # seqre runs sudo without a password here (other wheel members still need one).
+  security.sudo.extraRules = [
+    {
+      users = [ "seqre" ];
+      commands = [ { command = "ALL"; options = [ "NOPASSWD" ]; } ];
+    }
+  ];
+
   nixpkgs.config.allowUnfree = true;
 
   environment.systemPackages = with pkgs; [
