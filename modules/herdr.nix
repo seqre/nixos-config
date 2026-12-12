@@ -29,10 +29,13 @@ in
     # that file isn't persisted on every host (secorbit), so it's declared. A host can opt out (secomet).
     users.users.seqre.linger = lib.mkDefault true;
 
-    # seqre's keys on both laptops, so each can reach every host. Added to ~/.ssh/authorized_keys, which stays in use.
+    # seqre's keys on both laptops and the phone, so each can reach every host. Added to ~/.ssh/authorized_keys, which
+    # stays in use.
     users.users.seqre.openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDis841kCcBUPJDPv+P1t2yfyUfHPUrqRCMS6S3vH041 seqre@secomet"
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJvDN5gnhpiV2VVo+XB1VFXhVeCpaDuX/NOnQ4xFzhD0 seqre@secorbit"
+      # The Herdr phone app, which reaches herdr-core over SSH too.
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBhYkq/0dzVjvP4XSKeFiXh8akiuquhkExatZeFu7Hkj herdr-mobile"
     ];
   };
 }
