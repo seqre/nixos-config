@@ -23,7 +23,10 @@ in
       ./always-on.nix
       ../../modules/desktop.nix
       ../../modules/nas.nix
+      ../../modules/herdr.nix
     ];
+
+  seqre.herdr.app.enable = true;
 
   nixpkgs.hostPlatform = "x86_64-linux";
 

@@ -15,6 +15,8 @@ in
   imports = [
     ./hardware.nix
     ./homelab/homelab.nix
+    # herdr-core only (no app): the always-on machine the laptops' Herdr apps run agents on.
+    ../../modules/herdr.nix
   ];
 
   nixpkgs.hostPlatform = "x86_64-linux";

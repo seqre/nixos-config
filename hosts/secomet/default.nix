@@ -35,7 +35,32 @@ in
     ../../modules/snapshots.nix
     ../../modules/printing.nix
     ../../modules/nas.nix
+    ../../modules/herdr.nix
   ];
+
+  # The orchestrator: the Herdr app drives agents mostly on the other hosts, and secomet's own core may stop at logout
+  # (no lingering; `false` also undoes one hc would turn on when another host adds this machine).
+  seqre.herdr.app.enable = true;
+  users.users.seqre.linger = false;
+
+  # SSH for the other hosts' Herdr (and seqre), keys only, on the tailnet only (the firewall stays closed elsewhere).
+  # The host key lives in /persist: / is wiped on boot, and a new key every boot would break the others' known_hosts.
+  services.openssh = {
+    enable = true;
+    openFirewall = false;
+    hostKeys = [
+      {
+        path = "/persist/etc/ssh/ssh_host_ed25519_key";
+        type = "ed25519";
+      }
+    ];
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
+    };
+  };
+  networking.firewall.interfaces."tailscale0".allowedTCPPorts = [ 22 ];
 
   nixpkgs.hostPlatform = "aarch64-linux";
 

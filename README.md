@@ -19,7 +19,7 @@ NixOS for seqre's laptops. On each machine this repo is `/etc/nixos`; `sudo nixo
   `files/`).
 - `modules/common.nix`: imported by every host (Nix settings, time zone, keyboard layout, GNOME, NetworkManager,
   Tailscale).
-- `modules/*.nix`: opt-in shared modules (impermanence, snapshots, printing, NAS).
+- `modules/*.nix`: opt-in shared modules (impermanence, snapshots, printing, NAS, Herdr).
 - `home/seqre.nix`: Home Manager for seqre (secomet).
 
 Inputs are fetched lazily: `acer-firmware` and `eventually` exist only on secomet, and secorbit builds without them.
