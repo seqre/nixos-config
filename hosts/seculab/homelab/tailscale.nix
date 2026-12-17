@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   serverUrl = "https://hs.lab.seqre.dev";
@@ -30,6 +30,20 @@ in
     port = 8888;
     settings = {
       server_url = serverUrl;
+      # Without a policy every node reaches every other. seqre gets everything (including the 192.168.0.0/24
+      # route); any user added later gets nothing until a rule names them.
+      policy.path = pkgs.writeText "headscale-policy.json" (
+        builtins.toJSON {
+          groups."group:admin" = [ "seqre@" ];
+          acls = [
+            {
+              action = "accept";
+              src = [ "group:admin" ];
+              dst = [ "*:*" ];
+            }
+          ];
+        }
+      );
       dns = {
         magic_dns = true;
         base_domain = "ts.lab.seqre.dev";

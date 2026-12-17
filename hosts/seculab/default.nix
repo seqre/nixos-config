@@ -87,7 +87,14 @@ in
     zellij
   ];
 
-  services.openssh.enable = true;
+  services.openssh = {
+    enable = true;
+    # Keys only (seqre's laptop keys come from modules/herdr.nix), as on secomet and secorbit.
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+    };
+  };
 
   # Signed commits in /etc/nixos as root (git's safe.directory for it is in modules/common.nix).
   programs.git = {
