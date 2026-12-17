@@ -137,7 +137,7 @@ in
       helix
       wl-clipboard
       just
-      libreoffice-fresh
+      libreoffice
       gimp
       zed-editor
       opencode
