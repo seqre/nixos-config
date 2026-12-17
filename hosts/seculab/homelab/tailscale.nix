@@ -10,7 +10,9 @@ let
   # out too.
   labHosts = lib.filter (name: name != serverHost && !lib.hasSuffix ".${name}" serverHost) (
     lib.attrNames config.services.caddy.virtualHosts
-  );
+  )
+  # Not behind Caddy, but tailnet clients should still reach it directly rather than through the router.
+  ++ lib.optional config.services.rustdesk-server.enable "rustdesk.lab.seqre.dev";
 in
 {
   # common.nix enables tailscale; headscale runs the control server locally.

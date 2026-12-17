@@ -14,6 +14,7 @@
     ./nfs.nix
     ./ollama.nix
     ./paperless-ngx.nix
+    ./rustdesk.nix
     ./tailscale.nix
     ./transmission.nix
     ./wireguard.nix
