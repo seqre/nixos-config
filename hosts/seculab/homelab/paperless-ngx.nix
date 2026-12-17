@@ -14,6 +14,9 @@
       PAPERLESS_CONSUMER_DELETE_DUPLICATES = true;
       # v3 enforces allowed hosts (otherwise only PAPERLESS_URL's); Glance health-checks it on 127.0.0.1.
       PAPERLESS_ALLOWED_HOSTS = "paperless.lab.seqre.dev,127.0.0.1";
+      # Caddy terminates TLS; trust its X-Forwarded-Proto so generated links are https://. Paperless only listens on
+      # 127.0.0.1, so nothing but Caddy (which overwrites the client's header) can set it.
+      PAPERLESS_PROXY_SSL_HEADER = [ "HTTP_X_FORWARDED_PROTO" "https" ];
       PAPERLESS_OCR_LANGUAGE = "pol+eng";
       PAPERLESS_OCR_LANGUAGES = "pol";
       PAPERLESS_OCR_OUTPUT_TYPE = "pdfa";
