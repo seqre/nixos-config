@@ -1,8 +1,8 @@
-# The jg kernel (Jens Glathe's Snapdragon X tree), tag jg/ubuntu-qcom-x1e-7.3.3-jg-5 (branch jg/ubuntu-qcom-x1e-7.3.y).
+# The jg kernel (Jens Glathe's Snapdragon X tree), tag jg/ubuntu-qcom-x1e-7.3.3-jg-6 (branch jg/ubuntu-qcom-x1e-7.3.y).
 # `config` is the tree's Ubuntu qcom-x1e flavour, exported with
 #   `debian/scripts/misc/annotations -f debian.qcom-x1e/config/annotations --arch arm64 --flavour qcom-x1e --export`
 # then `olddefconfig` (with pahole in PATH, as in the nixpkgs build, or BTF gets dropped) with:
-#   LOCALVERSION="-jg-5-nixos", SECURITY_LOCKDOWN_LSM off (it forces MODULE_SIG on; not in LSM either),
+#   LOCALVERSION="-jg-6-nixos", SECURITY_LOCKDOWN_LSM off (it forces MODULE_SIG on; not in LSM either),
 #   MODULE_COMPRESS_ALL on (Ubuntu compresses modules in its packaging, nixpkgs relies on modules_install),
 #   since jg-5 the Ubuntu config itself builds the boot-path platform drivers in (GCC, X1E pinctrl, interconnect, RPMh
 #   regulators, SPMI, SMEM, QMP PHYs, DWC3, Type-C, ...) and defaults to schedutil, as we did by hand up to jg-1; a few
@@ -23,14 +23,14 @@
 }:
 
 linuxManualConfig {
-  version = "7.3.3-jg-5";
-  modDirVersion = "7.3.3-jg-5-nixos";
+  version = "7.3.3-jg-6";
+  modDirVersion = "7.3.3-jg-6-nixos";
 
   src = fetchFromGitHub {
     owner = "jglathe";
     repo = "linux_ms_dev_kit";
-    rev = "cc4450aa82ab3ea358b670f46bd245ff77376b97"; # tag jg/ubuntu-qcom-x1e-7.3.3-jg-5, 2026-11-30
-    hash = "sha256-8qbQKy854WrVcbHcg9hInPLf+scqaRV77xXhoyYDG+c=";
+    rev = "5278e7988673502c19657bb5b543e764ff532ce2"; # tag jg/ubuntu-qcom-x1e-7.3.3-jg-6, 2026-12-08
+    hash = "sha256-+ZdpnGH9XR8/dAS+uPpXLS7TuBamazT6d0nGTzepBXI=";
   };
 
   configfile = ./config;
