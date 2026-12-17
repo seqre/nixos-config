@@ -1,9 +1,9 @@
 { inputs, pkgs, ... }:
 let
-  # nixpkgs-unstable jumped to v3.4.2 which requires a manual migration step from v2.20.15 first.
-  # Use stable's v2.19.6 (what was running before) until the migration is done — module too, since
-  # the unstable module also uses v3-only manage.py arguments.
-  pkgs-stable = inputs.nixpkgs-stable.legacyPackages.${pkgs.system};
+  # v3 (nixpkgs-unstable) can only be reached from exactly v2.20.15. Step 1 of 2: run nixos-26.05's
+  # v2.20.15 so its migrations apply, module too, since the unstable module uses v3-only manage.py
+  # arguments. Step 2 drops this override. Backup from before: /data/backups/paperless-20261217.
+  pkgs-stable = inputs.nixpkgs-stable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
 in
 {
   disabledModules = [ "services/misc/paperless.nix" ];
