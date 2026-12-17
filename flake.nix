@@ -8,9 +8,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     impermanence.url = "github:nix-community/impermanence";
-    # seculab only. paperless-ngx v3 (nixos-unstable) can only be reached from exactly v2.20.15, which nixos-26.05
-    # carries. Step 1 of 2: run 2.20.15 from here, then drop this pin and move paperless to unstable's v3.
-    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.05";
     # secomet only, temporary. LibreOffice from the nixpkgs revision before the 2026-12-07 update (26.8.0.3): Hydra
     # has no aarch64 build of 26.8.3.1 yet, and building it locally takes hours. Drop this input and the overlay in
     # hosts/secomet/default.nix once cache.nixos.org has it.

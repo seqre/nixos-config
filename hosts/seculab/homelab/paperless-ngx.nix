@@ -1,17 +1,7 @@
-{ inputs, pkgs, ... }:
-let
-  # v3 (nixpkgs-unstable) can only be reached from exactly v2.20.15. Step 1 of 2: run nixos-26.05's
-  # v2.20.15 so its migrations apply, module too, since the unstable module uses v3-only manage.py
-  # arguments. Step 2 drops this override. Backup from before: /data/backups/paperless-20261217.
-  pkgs-stable = inputs.nixpkgs-stable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
-in
+{ ... }:
 {
-  disabledModules = [ "services/misc/paperless.nix" ];
-  imports = [ "${inputs.nixpkgs-stable}/nixos/modules/services/misc/paperless.nix" ];
-
   services.paperless = {
     enable = true;
-    package = pkgs-stable.paperless-ngx;
     # echo -n "password" > /etc/nixos/secrets/paperless-admin.passwd
     passwordFile = "/etc/nixos/secrets/paperless-admin.passwd";
     dataDir = "/data/services/paperless/data";
@@ -20,7 +10,10 @@ in
     configureTika = true;
     domain = "paperless.lab.seqre.dev";
     settings = {
-      PAPERLESS_CONSUMER_IGNORE_PATTERN = [ ".DS_STORE/*" "desktop.ini" ];
+      # v3 accepts duplicates and only flags them; keep v2's rejection, since files get re-dropped into the NFS share.
+      PAPERLESS_CONSUMER_DELETE_DUPLICATES = true;
+      # v3 enforces allowed hosts (otherwise only PAPERLESS_URL's); Glance health-checks it on 127.0.0.1.
+      PAPERLESS_ALLOWED_HOSTS = "paperless.lab.seqre.dev,127.0.0.1";
       PAPERLESS_OCR_LANGUAGE = "pol+eng";
       PAPERLESS_OCR_LANGUAGES = "pol";
       PAPERLESS_OCR_OUTPUT_TYPE = "pdfa";
