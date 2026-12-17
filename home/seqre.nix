@@ -64,6 +64,8 @@ in
 
   programs.ssh = {
     enable = true;
+    # No home-manager `Host *` defaults: they only restated OpenSSH's own.
+    enableDefaultConfig = false;
     settings = {
       "github.com" = {
         HostName = "github.com";
