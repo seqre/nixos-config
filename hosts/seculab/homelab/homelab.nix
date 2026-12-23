@@ -10,6 +10,7 @@
     # TODO: ./homebox.nix
     ./jellyfin.nix
     ./kea.nix
+    ./media.nix
     ./n8n.nix
     ./nfs.nix
     ./ollama.nix

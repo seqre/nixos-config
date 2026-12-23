@@ -1,8 +1,8 @@
 { pkgs, ... }:
 {
   systemd.tmpfiles.rules = [
-    "d /data/services/transmission/.incomplete 0755 transmission transmission - -"
-    "d /data/services/transmission/Downloads 0755 transmission transmission - -"
+    "d /data/services/transmission/.incomplete 2775 transmission media - -"
+    "d /data/services/transmission/Downloads 2775 transmission media - -"
   ];
 
   services.transmission = {
